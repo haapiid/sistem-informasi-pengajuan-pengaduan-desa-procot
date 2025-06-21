@@ -11,8 +11,9 @@ class Pengaduan_model extends CI_Model
 
 	public function get_all($start_date = null, $end_date = null, $jenis = null, $status = null, $tanggal = null, $limit = null, $offset = null, $prioritas = null)
 	{
-		$this->db->select('*');
-		$this->db->from('pengaduan');
+		$this->db->select('p.*, u.nama as nama_user, u.no_telp');
+		$this->db->from('pengaduan p');
+		$this->db->join('users u', 'u.id = p.user_id', 'left');
 
 		if ($start_date && $end_date) {
 			$this->db->where('tanggal_kejadian >=', $start_date);
@@ -187,12 +188,14 @@ class Pengaduan_model extends CI_Model
 
 	public function get_pengaduan_detail($pengaduan_id, $user_id = null)
 	{
-		$this->db->where('id', $pengaduan_id);
+		$this->db->select('p.*, u.nama as nama_user, u.no_telp');
+		$this->db->from('pengaduan p');
+		$this->db->join('users u', 'u.id = p.user_id', 'left');
+		$this->db->where('p.id', $pengaduan_id);
 		if ($user_id) {
-			$this->db->where('user_id', $user_id);
+			$this->db->where('p.user_id', $user_id);
 		}
-
-		$pengaduan = $this->db->get('pengaduan')->row();
+		$pengaduan = $this->db->get()->row();
 
 		if ($pengaduan) {
 			$pengaduan->lampiran = $this->db->get_where('lampiran_pengaduan', ['pengaduan_id' => $pengaduan_id])->result();
@@ -228,10 +231,8 @@ class Pengaduan_model extends CI_Model
 			'tanggal' => date('Y-m-d H:i:s')
 		];
 
-		// Tambahkan progress baru
 		$this->db->insert('progress_pengaduan', $data);
 
-		// Update status terakhir di tabel pengaduan
 		$this->db->where('id', $pengaduan_id);
 		$this->db->update('pengaduan', [
 			'status' => $status,
@@ -301,6 +302,37 @@ class Pengaduan_model extends CI_Model
 		$this->db->limit($limit);
 		return $this->db->get()->result(); // Mengembalikan array of stdClass
 	}
+
+	public function get_filtered_pengaduan($filters)
+	{
+		$this->db->select('*')->from('pengaduan');
+
+		if (!empty($filters['status'])) {
+			$this->db->where('status', $filters['status']);
+		}
+
+		if (!empty($filters['prioritas'])) {
+			$this->db->where('prioritas', $filters['prioritas']);
+		}
+
+		if (!empty($filters['tanggal'])) {
+			$range = explode(' to ', $filters['tanggal']);
+			if (count($range) == 2) {
+				$this->db->where('tanggal_pengaduan >=', $range[0]);
+				$this->db->where('tanggal_pengaduan <=', $range[1]);
+			}
+		}
+
+		if (!empty($filters['search'])) {
+			$this->db->group_start();
+			$this->db->like('kode_pengaduan', $filters['search']);
+			$this->db->or_like('nama_pemohon', $filters['search']);
+			$this->db->group_end();
+		}
+
+		return $this->db->get()->result();
+	}
+
 
 	public function get_prioritas($limit = 3)
 	{

@@ -6,7 +6,6 @@
         </a>
     </div>
 
-    <!-- Filter Section -->
     <form method="get" action="<?php echo base_url('pengaduan'); ?>" class="bg-white rounded-lg shadow-md p-4 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
@@ -48,7 +47,6 @@
         </div>
     </form>
 
-    <!-- Complaint List -->
     <div class="space-y-4">
         <?php if (empty($pengaduan)): ?>
             <div class="bg-white rounded-lg shadow-md p-6 text-center">
@@ -92,7 +90,6 @@
                         </div>
 
                         <?php if ($item->status == 'ditolak'): ?>
-                            <!-- Rejection Reason -->
                             <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
                                 <div class="flex">
                                     <div class="flex-shrink-0">

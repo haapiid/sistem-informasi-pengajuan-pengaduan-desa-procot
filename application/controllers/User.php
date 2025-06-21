@@ -9,12 +9,10 @@ class User extends CI_Controller
 		$this->load->model('User_model');
 		$this->load->library('form_validation');
 
-		// Proteksi halaman
 		if (!$this->session->userdata('logged_in')) {
 			redirect('auth/login');
 		}
 
-		// Cek role admin
 		if ($this->session->userdata('role') != 'admin') {
 			show_404();
 		}
@@ -48,20 +46,20 @@ class User extends CI_Controller
 		$this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
 		$this->form_validation->set_rules('passconf', 'Konfirmasi Password', 'required|matches[password]');
 		$this->form_validation->set_rules('nama', 'Nama Lengkap', 'required|max_length[100]');
+		$this->form_validation->set_rules('no_telp', 'Nomor WhatsApp', 'required|min_length[10]|max_length[15]|callback_validate_phone');
 		$this->form_validation->set_rules('role', 'Role', 'required|in_list[admin,kepala,user]');
 
 		if ($this->form_validation->run() === FALSE) {
-			$this->load->view('templates/header', $data);
-			$this->load->view('user/create', $data);
-			$this->load->view('templates/footer');
+			$this->load->view('layouts/create_user', $data);
 		} else {
 			$user_data = [
 				'username' => $this->input->post('username'),
 				'email' => $this->input->post('email'),
 				'password' => $this->input->post('password'),
 				'nama' => $this->input->post('nama'),
+				'no_telp' => $this->input->post('no_telp'),
 				'role' => $this->input->post('role'),
-				'is_active' => 1
+				'is_active' => 0
 			];
 
 			$this->User_model->create($user_data);
@@ -82,6 +80,7 @@ class User extends CI_Controller
 		$this->form_validation->set_rules('username', 'Username', 'required|min_length[5]|max_length[50]');
 		$this->form_validation->set_rules('email', 'Email', 'valid_email');
 		$this->form_validation->set_rules('nama', 'Nama Lengkap', 'required|max_length[100]');
+		$this->form_validation->set_rules('no_telp', 'Nomor WhatsApp', 'required|min_length[10]|max_length[15]|callback_validate_phone');
 		$this->form_validation->set_rules('role', 'Role', 'required|in_list[admin,kepala,user]');
 
 		if ($this->input->post('username') != $data['user']->username) {
@@ -92,19 +91,21 @@ class User extends CI_Controller
 			$this->form_validation->set_rules('email', 'Email', 'is_unique[users.email]');
 		}
 
+		if ($this->input->post('no_telp') != $data['user']->no_telp) {
+			$this->form_validation->set_rules('no_telp', 'Nomor WhatsApp', 'callback_check_phone[' . $id . ']');
+		}
+
 		if ($this->form_validation->run() === FALSE) {
-			$this->load->view('templates/header', $data);
-			$this->load->view('user/edit', $data);
-			$this->load->view('templates/footer');
+			$this->load->view('layouts/edit_user', $data);
 		} else {
 			$user_data = [
 				'username' => $this->input->post('username'),
 				'email' => $this->input->post('email'),
 				'nama' => $this->input->post('nama'),
+				'no_telp' => $this->input->post('no_telp'),
 				'role' => $this->input->post('role')
 			];
 
-			// Jika password diisi
 			if ($this->input->post('password')) {
 				$user_data['password'] = $this->input->post('password');
 			}
@@ -115,15 +116,31 @@ class User extends CI_Controller
 		}
 	}
 
+	public function validate_phone($phone)
+	{
+		if (!preg_match('/^[+0-9][0-9]{9,14}$/', $phone)) {
+			$this->form_validation->set_message('validate_phone', 'Format nomor WhatsApp tidak valid');
+			return false;
+		}
+		return true;
+	}
+
+	public function check_phone($phone, $exclude_id)
+	{
+		if ($this->User_model->phone_exists($phone, $exclude_id)) {
+			$this->form_validation->set_message('check_phone', 'Nomor WhatsApp sudah digunakan');
+			return false;
+		}
+		return true;
+	}
+
 	public function delete($id)
 	{
-		// Cek apakah user yang akan dihapus ada
 		$user = $this->User_model->get_by_id($id);
 		if (!$user) {
 			show_404();
 		}
 
-		// Tidak boleh hapus diri sendiri
 		if ($user->id == $this->session->userdata('user_id')) {
 			$this->session->set_flashdata('error', 'Anda tidak dapat menghapus akun sendiri');
 			redirect('user');
@@ -172,6 +189,4 @@ class User extends CI_Controller
 			'message' => $exists ? 'Email sudah digunakan' : 'Email tersedia'
 		]);
 	}
-
-
 }

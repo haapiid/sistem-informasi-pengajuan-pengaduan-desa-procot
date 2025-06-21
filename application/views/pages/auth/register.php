@@ -52,7 +52,6 @@
 					Silakan isi formulir berikut untuk mendaftar sebagai admin desa
 				</p>
 
-				<!-- Error messages -->
 				<?php if ($this->session->flashdata('error')): ?>
 					<div class="bg-red-100 text-red-600 p-3 rounded mb-4 text-sm">
 						<?= $this->session->flashdata('error') ?>

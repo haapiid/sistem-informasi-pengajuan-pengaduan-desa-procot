@@ -15,10 +15,8 @@ class Kepala extends CI_Controller
 	{
 		$user_id = $this->session->userdata('user_id');
 
-		// Ambil semua pengajuan
 		$pengajuan = $this->Pengajuan_model->get_all(null, null, null, null);
 
-		// Ambil data prioritas dari pengaduan
 		$pengaduan_prioritas = $this->Pengaduan_model->get_prioritas(3);
 
 		$this->load->helper('my_helper'); // Pastikan helper dimuat
@@ -31,9 +29,7 @@ class Kepala extends CI_Controller
 		}
 		unset($item);
 
-		$tahun = 2025; // Default dari dropdown, bisa diubah dinamis nanti
-
-		// Ambil statistik dari kedua model
+		$tahun = 2025;
 		$pengajuan_stats = $this->Pengajuan_model->get_statistik($tahun);
 		$pengaduan_stats = $this->Pengaduan_model->get_statistik($tahun);
 

@@ -9,15 +9,11 @@ class Pengaduan extends CI_Controller
 		$this->load->library(['form_validation', 'session']);
 		$this->load->helper(['url', 'form']);
 		$this->load->model('Pengaduan_model');
-
-		// TODO: Ganti user_id statis dengan session user_id saat login sudah ada
 	}
 
 	public function index()
 	{
-		$user_id = 1; // user dummy statis
-
-		// Ambil filter dari input GET
+		$user_id = $this->session->userdata('user_id');
 		$filter = [
 			'status' => $this->input->get('status'),
 			'jenis' => $this->input->get('jenis'),
@@ -46,7 +42,7 @@ class Pengaduan extends CI_Controller
 			$data['title'] = 'Buat Pengaduan Baru';
 			$this->load->view('layouts/add_pengaduan_users', $data);
 		} else {
-			$user_id = 1; // user dummy statis
+			$user_id = $this->session->userdata('user_id'); // user dummy statis
 
 			$data = [
 				'user_id' => $user_id,
@@ -90,11 +86,21 @@ class Pengaduan extends CI_Controller
 
 	public function detail($id)
 	{
-		$user_id = $this->session->userdata('user_id');
-		$pengaduan = $this->Pengaduan_model->get_pengaduan_detail($id, $user_id);
+		// Jika admin, ambil data tanpa filter user_id
+		// Jika bukan admin, bisa filter berdasarkan user_id supaya hanya bisa lihat pengaduan sendiri
+
+		$role = $this->session->userdata('role'); // contoh ambil role dari session
+
+		if ($role === 'admin') {
+			$pengaduan = $this->Pengaduan_model->get_pengaduan_detail($id);
+		} else {
+			$user_id = $this->session->userdata('user_id');
+			$pengaduan = $this->Pengaduan_model->get_pengaduan_detail($id, $user_id);
+		}
 
 		if (!$pengaduan) {
 			show_404();
+			return;
 		}
 
 		$data = [
@@ -105,9 +111,10 @@ class Pengaduan extends CI_Controller
 		$this->load->view('layouts/detail_pengaduan_users', $data);
 	}
 
+
 	public function edit($id)
 	{
-		$user_id = 1; // user dummy statis
+		$user_id = $this->session->userdata('user_id');
 		$pengaduan = $this->Pengaduan_model->get_pengaduan_detail($id, $user_id);
 
 		if (!$pengaduan || $pengaduan->status != 'diterima') {
@@ -168,7 +175,7 @@ class Pengaduan extends CI_Controller
 
 	public function delete($id)
 	{
-		$user_id = 1;
+		$user_id = $this->session->userdata('user_id');
 		$pengaduan = $this->Pengaduan_model->get_pengaduan_detail($id, $user_id);
 
 		if (!$pengaduan || $pengaduan->status != 'diterima') {
@@ -186,7 +193,7 @@ class Pengaduan extends CI_Controller
 
 	public function ajukan_kembali($id)
 	{
-		$user_id = 1; // user dummy statis
+		$user_id = $this->session->userdata('user_id'); // user dummy statis
 		$pengaduan = $this->Pengaduan_model->get_pengaduan_detail($id, $user_id);
 
 		if (!$pengaduan || $pengaduan->status != 'ditolak') {
@@ -293,7 +300,38 @@ class Pengaduan extends CI_Controller
 
 			$this->Pengaduan_model->update_status($id, $status, $alasan_ditolak);
 			$this->session->set_flashdata('success', 'Status pengajuan berhasil diperbarui');
-			redirect('pengaduan');
+
+			$role = $this->session->userdata('role');
+
+			if ($role === 'admin') {
+				redirect('pengaduan/admin/detail/' . $id);
+			} elseif ($role === 'kepala') {
+				redirect('kepala/pengaduan/detail/' . $id);
+			} else {
+				redirect('pengaduan/detail/' . $id);
+			}
 		}
+	}
+
+	public function cetak_laporan()
+	{
+		$status = $this->input->get('status');
+		$prioritas = $this->input->get('prioritas');
+		$tanggal = $this->input->get('tanggal');
+		$search = $this->input->get('search');
+
+		$pengaduan = $this->Pengaduan_model->get_filtered_pengaduan([
+			'status' => $status,
+			'prioritas' => $prioritas,
+			'tanggal' => $tanggal,
+			'search' => $search
+		]);
+
+		$data = [
+			'pengaduan' => $pengaduan,
+			'title' => 'Laporan Pengaduan'
+		];
+
+		$this->load->view('/pengaduan/laporan_pdf', $data);
 	}
 }

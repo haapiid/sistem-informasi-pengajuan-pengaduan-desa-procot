@@ -136,6 +136,36 @@ class Pengajuan extends CI_Controller
 		$this->load->view('layouts/detail_pengajuan', $data);
 	}
 
+	public function cetak_laporan()
+	{
+		$search = $this->input->get('search');
+		$status = $this->input->get('status');
+		$jenis_surat_id = $this->input->get('jenis_surat');
+		$tanggal = $this->input->get('tanggal');
+
+		$tanggal_awal = null;
+		$tanggal_akhir = null;
+		if ($tanggal) {
+			$tanggal_arr = explode(' to ', $tanggal);
+			$tanggal_awal = trim($tanggal_arr[0]);
+			$tanggal_akhir = trim($tanggal_arr[1] ?? $tanggal_arr[0]);
+		}
+
+		$data = [
+			'title' => 'Laporan Pengajuan',
+			'pengajuan' => $this->Pengajuan_model->get_all($search, $jenis_surat_id, [$tanggal_awal, $tanggal_akhir], $status),
+			'status' => $status,
+			'jenis_surat_id' => $jenis_surat_id,
+			'tanggal' => $tanggal,
+		];
+
+		$html = $this->load->view('pengajuan/laporan_pdf', $data, TRUE);
+
+		$this->load->library('pdfgenerator');
+
+		$this->pdfgenerator->generate($html, 'laporan_pengajuan', 'A4', 'landscape');
+	}
+
 	public function admin()
 	{
 		$search = $this->input->get('search');

@@ -1,12 +1,6 @@
 <div class="max-w-6xl mx-auto">
 	<div class="flex justify-between items-center mb-8">
 		<h1 class="text-2xl font-bold text-gray-800">Daftar Pengaduan</h1>
-		<div class="flex space-x-2">
-			<a href="<?= site_url('pengaduan') ?>"
-				class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
-				Tampilan User
-			</a>
-		</div>
 	</div>
 
 	<div class="mb-6 bg-white rounded-lg shadow-md p-4">
@@ -43,6 +37,14 @@
 				class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
 				Filter
 			</button>
+			<a href="<?= site_url('pengaduan/cetak_laporan?' . http_build_query($_GET)) ?>"
+				target="_blank"
+				class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center">
+				<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+				</svg>
+				Cetak
+			</a>
 		</form>
 	</div>
 
@@ -92,11 +94,10 @@
 								<td class="px-6 py-4 text-sm">
 									<?php
 									$status_class = [
-										'pending' => 'bg-yellow-100 text-yellow-800',
+										'diterima' => 'bg-yellow-100 text-yellow-800',
 										'proses' => 'bg-blue-100 text-blue-800',
-										'disetujui' => 'bg-green-100 text-green-800',
+										'selesai' => 'bg-green-100 text-green-800',
 										'ditolak' => 'bg-red-100 text-red-800',
-										'selesai' => 'bg-purple-100 text-purple-800'
 									];
 									?>
 									<span
@@ -106,9 +107,9 @@
 								</td>
 								<td class="px-6 py-4 text-sm text-right whitespace-nowrap">
 									<div class="flex justify-end space-x-2">
-										<?php if ($item['status'] == 'pending' || $item['status'] == 'proses'): ?>
+										<?php if ($item['status'] == 'diterima'): ?>
 											<form method="post" action="<?= site_url('pengaduan/update_status/' . $item['id']) ?>">
-												<input type="hidden" name="status" value="disetujui">
+												<input type="hidden" name="status" value="proses">
 												<button type="submit"
 													class="px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors text-sm">
 													Disetujui

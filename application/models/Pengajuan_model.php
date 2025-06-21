@@ -10,12 +10,12 @@ class Pengajuan_model extends CI_Model
 
 	public function get_all($search = null, $jenis_surat_id = null, $tanggal = null, $status = null, $limit = null, $offset = null, $user_id = null)
 	{
-		$this->db->select('p.id AS pengajuan_id, p.no_pengajuan, p.user_id, p.jenis_surat_id, p.keperluan, p.status, p.catatan, p.created_at, p.updated_at, js.nama_surat, js.kode_surat, dp.field_value AS nama_pemohon');
+		$this->db->select('p.id AS pengajuan_id, p.no_pengajuan, p.user_id, p.jenis_surat_id, p.keperluan, p.status, p.catatan, p.created_at, p.updated_at, js.nama_surat, js.kode_surat, dp.field_value AS nama_pemohon, u.no_telp');
 		$this->db->from('pengajuan p');
 		$this->db->join('jenis_surat js', 'js.id = p.jenis_surat_id');
 		$this->db->join('data_pengajuan dp', 'dp.pengajuan_id = p.id AND dp.field_name = "nama_lengkap"', 'left');
+		$this->db->join('users u', 'u.id = p.user_id', 'left');
 
-		// Filter user_id jika diberikan
 		if ($user_id !== null) {
 			$this->db->where('p.user_id', $user_id);
 		}
@@ -49,7 +49,6 @@ class Pengajuan_model extends CI_Model
 
 		return $this->db->get()->result_array();
 	}
-
 
 	public function count_all($search = null, $jenis_surat_id = null, $tanggal = null, $status = null)
 	{

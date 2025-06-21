@@ -11,53 +11,34 @@ class User_model extends CI_Model
         $this->load->database();
     }
 
-    /**
-     * Versi sederhana - Get user by username
-     */
     public function get_user_by_username($username)
     {
         return $this->db->get_where($this->table, ['username' => $username])->row();
     }
 
-    /**
-     * Versi sederhana - Create admin
-     */
     public function create_admin($data)
     {
-        // Hash password jika ada
         if (isset($data['password'])) {
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
         }
         return $this->db->insert($this->table, $data);
     }
 
-    /**
-     * Get user by ID
-     */
     public function get_by_id($id)
     {
         return $this->db->get_where($this->table, ['id' => $id])->row();
     }
 
-    /**
-     * Get user by username (alias untuk get_user_by_username)
-     */
     public function get_by_username($username)
     {
         return $this->get_user_by_username($username);
     }
 
-    /**
-     * Get user by email
-     */
     public function get_by_email($email)
     {
         return $this->db->get_where($this->table, ['email' => $email])->row();
     }
 
-    /**
-     * Get all users with optional filtering
-     */
     public function get_all($filters = [], $limit = null, $offset = null)
     {
         if (!empty($filters['role'])) {
@@ -84,9 +65,6 @@ class User_model extends CI_Model
         return $this->db->get($this->table)->result();
     }
 
-    /**
-     * Count all users with optional filtering
-     */
     public function count_all($filters = [])
     {
         if (!empty($filters['role'])) {
@@ -108,57 +86,68 @@ class User_model extends CI_Model
         return $this->db->count_all_results($this->table);
     }
 
-    /**
-     * Create new user
-     */
     public function create($data)
     {
-        // Hash password if provided
         if (isset($data['password'])) {
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
+        }
+
+        if (isset($data['no_telp'])) {
+            $data['no_telp'] = $this->format_phone_number($data['no_telp']);
         }
 
         $this->db->insert($this->table, $data);
         return $this->db->insert_id();
     }
 
-    /**
-     * Update user
-     */
     public function update($id, $data)
     {
-        // Hash password if provided
         if (isset($data['password'])) {
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
+        }
+
+        if (isset($data['no_telp'])) {
+            $data['no_telp'] = $this->format_phone_number($data['no_telp']);
         }
 
         $this->db->where('id', $id);
         return $this->db->update($this->table, $data);
     }
 
-    /**
-     * Delete user (soft delete)
-     */
+    private function format_phone_number($number)
+    {
+        $number = preg_replace('/[^0-9]/', '', $number);
+
+        if (substr($number, 0, 1) == '0') {
+            $number = '62' . substr($number, 1);
+        }
+
+        return $number;
+    }
+
+    public function phone_exists($no_telp, $exclude_id = null)
+    {
+        $this->db->where('no_telp', $no_telp);
+        if ($exclude_id) {
+            $this->db->where('id !=', $exclude_id);
+        }
+        return $this->db->get($this->table)->num_rows() > 0;
+    }
+
     public function delete($id)
     {
         return $this->db->update($this->table, ['is_active' => 0], ['id' => $id]);
     }
 
-    /**
-     * Activate user
-     */
     public function activate($id)
     {
         return $this->db->update($this->table, ['is_active' => 1], ['id' => $id]);
     }
 
-    /**
-     * Verify user credentials
-     */
     public function verify_credentials($username, $password)
     {
         $user = $this->get_by_username($username) ?: $this->get_by_email($username);
-        
+
         if (!$user || !$user->is_active) {
             return false;
         }
@@ -166,9 +155,6 @@ class User_model extends CI_Model
         return password_verify($password, $user->password) ? $user : false;
     }
 
-    /**
-     * Check if username exists
-     */
     public function username_exists($username, $exclude_id = null)
     {
         $this->db->where('username', $username);
@@ -178,9 +164,6 @@ class User_model extends CI_Model
         return $this->db->get($this->table)->num_rows() > 0;
     }
 
-    /**
-     * Check if email exists
-     */
     public function email_exists($email, $exclude_id = null)
     {
         $this->db->where('email', $email);

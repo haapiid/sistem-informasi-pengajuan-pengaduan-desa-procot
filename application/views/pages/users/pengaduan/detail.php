@@ -230,7 +230,7 @@ $status_class = [
 		</div>
 	</div>
 
-	<!-- Status Update Form -->
+<?php if ($this->session->userdata('role') === 'admin') : ?>
 	<div class="mt-8 pt-6 border-t border-gray-200">
 		<h3 class="text-lg font-medium text-gray-900 mb-4">Update Status Pengaduan</h3>
 		<?php echo form_open('pengaduan/update_status/' . $pengaduan->id); ?>
@@ -257,7 +257,7 @@ $status_class = [
 		</button>
 		<?php echo form_close(); ?>
 	</div>
-</div>
+<?php endif; ?>
 
 <script>
 	document.addEventListener('DOMContentLoaded', function () {

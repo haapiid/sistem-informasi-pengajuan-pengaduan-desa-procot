@@ -1,12 +1,6 @@
 <div class="max-w-6xl mx-auto">
 	<div class="flex justify-between items-center mb-8">
 		<h1 class="text-2xl font-bold text-gray-800">Daftar Pengaduan</h1>
-		<div class="flex space-x-2">
-			<a href="<?= site_url('pengaduan') ?>"
-				class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
-				Tampilan User
-			</a>
-		</div>
 	</div>
 
 	<div class="mb-6 bg-white rounded-lg shadow-md p-4">
@@ -65,6 +59,14 @@
 				class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
 				Filter
 			</button>
+			<a href="<?= site_url('pengaduan/cetak_laporan?' . http_build_query($_GET)) ?>"
+				target="_blank"
+				class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center">
+				<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+				</svg>
+				Cetak
+			</a>
 		</form>
 	</div>
 
@@ -96,7 +98,6 @@
 						</tr>
 					</thead>
 					<tbody class="bg-white divide-y divide-gray-200" id="pengaduanTable">
-						<!-- Data dari JavaScript -->
 					</tbody>
 				</table>
 				<div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
@@ -159,11 +160,11 @@
 		});
 
 		fetch(`<?= base_url('pengaduan/get_all') ?>?${params.toString()}`, {
-			method: 'GET',
-			headers: {
-				'X-Requested-With': 'XMLHttpRequest'
-			}
-		})
+				method: 'GET',
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest'
+				}
+			})
 			.then(res => res.json())
 			.then(data => {
 				totalPengaduan = data.total;
@@ -173,6 +174,8 @@
 			.catch(err => console.error('Error saat fetch:', err));
 
 	}
+
+	const baseDetailUrl = "<?= site_url('pengaduan/detail/') ?>";
 
 	function renderPengaduanTable(data) {
 		const tbody = document.getElementById("pengaduanTable");
@@ -203,7 +206,7 @@
 				<td class="px-6 py-4 text-sm text-gray-500">${item.alasan_ditolak ?? ''}</td>
 				<td class="px-6 py-4 text-sm text-gray-500">${item.email_pelapor}</td>
 				<td class="px-6 py-4 text-sm text-right">
-					<a href="<?= site_url('pengaduan/detail/') ?>${item.id}" class="text-blue-600 hover:text-blue-900">Detail</a>
+					<a href="${baseDetailUrl}${item.id}" class="text-blue-600 hover:text-blue-900">Detail</a>
 				</td>
 			`;
 			tbody.appendChild(row);
@@ -219,16 +222,25 @@
 
 	function statusClass(status) {
 		switch (status) {
-			case 'proses': return 'bg-blue-100 text-blue-800';
-			case 'diterima': return 'bg-green-100 text-green-800';
-			case 'ditolak': return 'bg-red-100 text-red-800';
-			case 'selesai': return 'bg-purple-100 text-purple-800';
-			default: return 'bg-gray-100 text-gray-800';
+			case 'proses':
+				return 'bg-blue-100 text-blue-800';
+			case 'diterima':
+				return 'bg-green-100 text-green-800';
+			case 'ditolak':
+				return 'bg-red-100 text-red-800';
+			case 'selesai':
+				return 'bg-purple-100 text-purple-800';
+			default:
+				return 'bg-gray-100 text-gray-800';
 		}
 	}
 
 	function formatDate(dateString) {
 		const date = new Date(dateString);
-		return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+		return date.toLocaleDateString('id-ID', {
+			day: '2-digit',
+			month: 'short',
+			year: 'numeric'
+		});
 	}
 </script>

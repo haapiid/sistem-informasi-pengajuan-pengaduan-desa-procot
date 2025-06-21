@@ -84,7 +84,8 @@ class Auth extends CI_Controller
 				'nama' => htmlspecialchars($this->input->post('nama', true)),
 				'email' => htmlspecialchars($this->input->post('email', true)),
 				'username' => htmlspecialchars($this->input->post('username', true)),
-				'password' => $this->input->post('password', true), // TANPA password_hash
+				'no_telp' => htmlspecialchars($this->input->post('no_telp', true)),
+				'password' => $this->input->post('password', true),
 				'role' => 'user',
 				'created_at' => date('Y-m-d H:i:s')
 			];
